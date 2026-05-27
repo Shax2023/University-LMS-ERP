@@ -1,0 +1,340 @@
+Professional darajadagi Universitet LMS + ERP tizimi yarat.
+
+Texnologiyalar:
+
+* Backend: Python Django + Django REST Framework
+* Frontend: HTML, CSS, Bootstrap 5, JavaScript, HTMX
+* Database: MySQL
+* Cache/Queue: Redis + Celery
+* File storage: Local storage yoki MinIO
+* Formula rendering: KaTeX
+* Test formula checking: SymPy
+
+LOYIHA TURI:
+Bu oddiy LMS emas. Bu universitet uchun masofaviy ta’lim va universitet boshqaruv tizimi bo‘lishi kerak.
+
+TIL TIZIMI:
+Sayt 3 tilda ishlasin:
+
+* O‘zbekcha (default)
+* Русский
+* English
+
+Internationalization (i18n) tizimi ishlatilishi kerak.
+
+THEME:
+
+* Light mode (default)
+* Dark mode
+* Theme localStorage yoki cookie orqali saqlansin.
+
+AUTH SYSTEM:
+Registratsiya bo‘lmaydi.
+Talabalarni faqat adminlar yaratadi.
+
+LOGIN:
+
+* Login: student_id
+* Password: passport seria + raqam
+
+Talaba keyinchalik profilidan parolni o‘zgartira olsin.
+
+PAROL TIKLASH:
+“Parolni unutdingizmi?” tugmasi bo‘lsin.
+
+Talaba:
+
+* Student ID kiritadi
+* Izoh yozadi
+* MyGov yoki HEMIS student card screenshot yuklaydi
+
+Tizim:
+
+* Talabaning guruhini aniqlaydi
+* O‘sha guruh tutoriga Telegram orqali so‘rov yuboradi
+* Tutor bo‘lmasa asosiy admin ga yuboradi
+
+Telegram integratsiya:
+
+* Tutor/admin botga /start bosadi
+* Telegram ID database’da saqlanadi
+
+ROLE SYSTEM:
+
+1. Super Admin
+2. Main Admin
+3. Tutor
+4. Teacher
+5. Student
+
+SUPER ADMIN:
+
+* Hammasini boshqaradi
+* Adminlarga permission beradi
+* Fakultet/group cheklovlarini belgilaydi
+
+MAIN ADMIN:
+Bir nechta bo‘lishi mumkin.
+Faqat ruxsat berilgan:
+
+* Fakultet
+* Yo‘nalish
+* Guruh
+* Ta’lim turi
+
+bo‘yicha ishlaydi.
+
+Misol:
+
+* ATT fakulteti admini
+* AX fakulteti admini
+
+TUTOR:
+Faqat biriktirilgan guruhlarni boshqaradi.
+
+TEACHER:
+Faqat biriktirilgan:
+
+* Fan
+* Guruh
+
+bo‘yicha ishlaydi.
+
+STUDENT:
+Faqat o‘z kabinetini ko‘radi.
+
+EDUCATION TYPES:
+
+* Kunduzgi
+* Kechki
+* Masofaviy
+
+Kunduzgi/Kechki:
+
+* faqat imtihon/statistika uchun
+
+Masofaviy:
+
+* to‘liq LMS ishlaydi
+
+CUSTOM ADMIN PANEL:
+Oddiy Django admin ishlatilmasin.
+Professional custom dashboard yaratilsin.
+
+Admin panel:
+
+* responsive
+* zamonaviy
+* analytics
+* charts
+* statistics
+
+bo‘lishi kerak.
+
+DASHBOARDLAR:
+Super Admin Dashboard
+Main Admin Dashboard
+Tutor Dashboard
+Teacher Dashboard
+Student Dashboard
+
+FEATURES:
+
+* Live online classes
+* Attendance system
+* Schedule system
+* Exam system
+* Test system
+* File uploads
+* Notifications
+* Telegram integration
+* Audit logs
+
+LIVE CLASS:
+Jitsi Meet integratsiyasi qilinsin.
+
+Teacher:
+
+* jonli dars ochadi
+* talabalar join qiladi
+* chat ishlaydi
+
+SCHEDULE SYSTEM:
+Tutor/Admin:
+
+* fan
+* vaqt
+* ustoz
+* guruh
+
+belgilaydi.
+
+TEST SYSTEM:
+TEST MODES:
+
+1. Practice
+2. Exam
+3. Midterm
+4. Final
+
+Practice:
+
+* limited yoki unlimited attempts
+
+Exam:
+
+* faqat 1 attempt
+* qayta topshirib bo‘lmaydi
+
+TEST FEATURES:
+
+* random question order
+* random answer order
+* timer
+* autosave
+* auto submit
+* statistics
+* grading
+* attempt history
+
+TEST IMPORT:
+Quyidagi formatlardan import qilish:
+
+* JSON
+* Excel
+* Word
+* PDF
+
+TEST QUESTION TYPES:
+
+* Multiple choice
+* Multiple select
+* Text answer
+* Formula answer
+* File upload
+
+MATEMATIK FORMULALAR:
+Teacher test yozganda:
+( x^2 + y^2 = z^2 )
+
+formatda yozadi.
+
+Frontend:
+KaTeX orqali render qilinsin.
+
+FORMULA ANSWERS:
+SymPy orqali matematik ekvivalentlik tekshirilsin.
+
+MISOL:
+To‘g‘ri:
+(x+1)^2
+
+Talaba:
+x^2+2x+1
+
+Tizim buni to‘g‘ri deb qabul qilsin.
+
+SECURITY:
+
+* CSRF protection
+* Role permissions
+* Audit log
+* Login history
+* Session management
+
+AUDIT LOG:
+Kim:
+
+* nima o‘zgartirdi
+* qachon
+* qaysi IP orqali
+
+yozilsin.
+
+DATABASE:
+Professional normalized MySQL schema yarat.
+
+Kerakli jadvallar:
+
+* users
+* students
+* teachers
+* tutors
+* groups
+* faculties
+* subjects
+* schedules
+* live_classes
+* tests
+* questions
+* attempts
+* attendance
+* notifications
+* audit_logs
+
+UI/UX:
+
+* Professional university ERP design
+* Responsive
+* Mobile friendly
+* Clean dashboard
+* Sidebar navigation
+
+PROJECT STRUCTURE:
+Professional Django architecture ishlat.
+Apps:
+
+* accounts
+* students
+* teachers
+* tutors
+* courses
+* exams
+* schedules
+* livestream
+* notifications
+* dashboard
+
+KERAKLI KUTUBXONALAR:
+
+* django
+* djangorestframework
+* mysqlclient
+* celery
+* redis
+* sympy
+* python-docx
+* pandas
+* openpyxl
+* pdfplumber
+* python-telegram-bot
+
+LOYIHANI:
+
+* clean architecture
+* reusable code
+* scalable structure
+* enterprise level
+
+usulida yoz.
+
+Kod:
+
+* professional
+* optimized
+* secure
+* understandable
+
+bo‘lsin.
+
+Frontend:
+Bootstrap 5 + HTMX ishlatilsin.
+React ishlatilmasin.
+
+Barcha sahifalar:
+
+* responsive
+* multilingual
+* dark/light mode
+
+qo‘llab-quvvatlasin.
