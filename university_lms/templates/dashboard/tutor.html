@@ -1,0 +1,46 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Tutor Dashboard" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{% trans "Tutor Dashboard" %}</h1><p class="page-subtitle">{{ user.get_full_name }}</p></div>
+  <a href="{% url 'students:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>{% trans "Add Student" %}</a>
+</div>
+<div class="row g-3 stagger-in mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-card-icon bg-primary bg-opacity-10 mb-3"><i class="bi bi-people-fill text-primary"></i></div><div class="stat-card-value">{{ total_students }}</div><div class="stat-card-label">{% trans "Students" %}</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-card-icon mb-3" style="background:rgba(16,185,129,.1)"><i class="bi bi-diagram-3-fill" style="color:#10b981;font-size:1.4rem"></i></div><div class="stat-card-value">{{ groups|length }}</div><div class="stat-card-label">{% trans "Groups" %}</div></div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="data-card mb-4">
+      <div class="data-card-header"><span>{% trans "Today's Schedule" %}</span></div>
+      <div class="p-3">
+        {% for s in schedules %}<div class="schedule-row mb-2"><div class="schedule-time">{{ s.start_time|date:"H:i" }}</div><div><div class="fw-semibold small">{{ s.subject.name_uz }}</div><div class="text-muted" style="font-size:.75rem">{{ s.teacher.get_short_name }}</div></div></div>
+        {% empty %}<div class="text-center text-muted py-3">{% trans "No schedule today" %}</div>{% endfor %}
+      </div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-header"><span>{% trans "My Groups" %}</span><a href="{% url 'students:list' %}" class="btn btn-sm btn-light">{% trans "All Students" %}</a></div>
+      <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>{% trans "Group" %}</th><th>{% trans "Faculty" %}</th><th>{% trans "Education Type" %}</th><th></th></tr></thead><tbody>
+        {% for g in groups %}<tr><td class="fw-semibold">{{ g.name }}</td><td>{{ g.faculty.code }}</td><td>{{ g.get_education_type_display }}</td><td><a href="{% url 'students:list' %}?group={{ g.pk }}" class="btn btn-sm btn-light">{% trans "Students" %}</a></td></tr>
+        {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">{% trans "No groups assigned" %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="data-card">
+      <div class="data-card-header"><span>{% trans "Quick Actions" %}</span></div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'students:create' %}" class="btn btn-outline-primary text-start"><i class="bi bi-person-plus me-2"></i>{% trans "Add Student" %}</a>
+        <a href="{% url 'schedules:create' %}" class="btn btn-outline-info text-start"><i class="bi bi-calendar-plus me-2"></i>{% trans "Create Schedule" %}</a>
+        <a href="{% url 'dashboard:password_resets' %}" class="btn btn-outline-warning text-start"><i class="bi bi-key me-2"></i>{% trans "Password Resets" %}</a>
+        <a href="{% url 'notifications:list' %}" class="btn btn-outline-secondary text-start"><i class="bi bi-bell me-2"></i>{% trans "Notifications" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

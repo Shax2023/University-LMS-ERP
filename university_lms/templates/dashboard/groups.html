@@ -1,0 +1,25 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Groups" %}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{% trans "Groups" %}</h1></div>
+<div class="data-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>{% trans "Group" %}</th><th>{% trans "Faculty" %}</th><th>{% trans "Education Type" %}</th><th>{% trans "Tutor" %}</th><th>{% trans "Students" %}</th><th>{% trans "Year" %}</th></tr></thead>
+      <tbody>
+        {% for g in groups %}
+        <tr>
+          <td class="fw-semibold">{{ g.name }}</td>
+          <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ g.faculty.code }}</span></td>
+          <td>{{ g.get_education_type_display }}</td>
+          <td class="text-muted small">{{ g.tutor.get_short_name|default:"—" }}</td>
+          <td><strong>{{ g.student_count }}</strong></td>
+          <td>{{ g.year }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">{% trans "No groups" %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

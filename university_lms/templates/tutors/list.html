@@ -1,0 +1,26 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Tutors" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% trans "Tutors" %}</h1>
+  <a href="{% url 'tutors:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i>{% trans "Add Tutor" %}</a>
+</div>
+<div class="data-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>{% trans "Tutor" %}</th><th>{% trans "Faculty" %}</th><th>{% trans "Groups" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for t in tutors %}
+        <tr>
+          <td><div class="d-flex align-items-center gap-2"><div class="avatar-placeholder">{{ t.user.first_name|first|upper }}{{ t.user.last_name|first|upper }}</div><span class="fw-medium small">{{ t.user.get_full_name }}</span></div></td>
+          <td>{{ t.faculty.name_uz|default:"—" }}</td>
+          <td>{% for g in t.groups.all %}<span class="badge bg-secondary bg-opacity-10 text-body me-1">{{ g.name }}</span>{% endfor %}</td>
+          <td><a href="{% url 'tutors:detail' t.pk %}" class="btn btn-sm btn-light">{% trans "View" %}</a></td>
+        </tr>
+        {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">{% trans "No tutors" %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{{ course.subject.name_uz }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{{ course.subject.name_uz }}</h1><p class="page-subtitle">{{ course.group.name }} • {{ course.teacher.get_short_name|default:"—" }}</p></div>
+  {% if request.user.role in 'teacher,super_admin,main_admin' %}
+  <a href="{% url 'courses:material_create' course.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>{% trans "Add Material" %}</a>
+  {% endif %}
+</div>
+<div class="row g-3 stagger-in">
+  {% for m in materials %}
+  <div class="col-md-6 col-lg-4">
+    <div class="exam-card h-100">
+      <div class="d-flex align-items-start gap-2 mb-2">
+        {% if m.material_type == 'video' %}<i class="bi bi-play-circle-fill text-danger fs-4"></i>
+        {% elif m.material_type == 'file' %}<i class="bi bi-file-earmark-fill text-primary fs-4"></i>
+        {% elif m.material_type == 'lecture' %}<i class="bi bi-journal-text text-success fs-4"></i>
+        {% else %}<i class="bi bi-link-45deg text-info fs-4"></i>{% endif %}
+        <div><div class="fw-semibold small">{{ m.title }}</div><div class="text-muted" style="font-size:.75rem">{{ m.get_material_type_display }}</div></div>
+      </div>
+      {% if m.description %}<p class="text-muted small mb-2">{{ m.description|truncatechars:80 }}</p>{% endif %}
+      {% if m.file %}<a href="{{ m.file.url }}" class="btn btn-sm btn-light w-100" download><i class="bi bi-download me-1"></i>{% trans "Download" %}</a>{% endif %}
+      {% if m.url %}<a href="{{ m.url }}" class="btn btn-sm btn-light w-100" target="_blank"><i class="bi bi-box-arrow-up-right me-1"></i>{% trans "Open Link" %}</a>{% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col"><div class="text-center text-muted py-5"><i class="bi bi-folder-x fs-1 d-block mb-2"></i>{% trans "No materials yet" %}</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

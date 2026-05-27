@@ -1,0 +1,33 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Audit Log" %}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{% trans "Audit Log" %}</h1></div>
+<div class="data-card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>{% trans "User" %}</th><th>{% trans "Action" %}</th><th>{% trans "Object" %}</th><th>{% trans "IP" %}</th><th>{% trans "Time" %}</th></tr></thead>
+      <tbody>
+        {% for log in page_obj %}
+        <tr>
+          <td><div class="d-flex align-items-center gap-2"><div class="avatar-placeholder">{{ log.user.first_name|first|upper }}{{ log.user.last_name|first|upper }}</div><span class="small fw-medium">{{ log.user.get_short_name }}</span></div></td>
+          <td><span class="badge bg-secondary bg-opacity-10 text-body">{{ log.action }}</span></td>
+          <td class="text-muted small">{{ log.object_repr|default:"—" }}</td>
+          <td><code class="small">{{ log.ip_address|default:"—" }}</code></td>
+          <td class="text-muted small">{{ log.timestamp|date:"d.m.Y H:i:s" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="text-center text-muted py-4">{% trans "No logs" %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page_obj.has_other_pages %}
+  <div class="p-3 d-flex justify-content-center">
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹</a></li>{% endif %}
+      <li class="page-item active"><span class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">›</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

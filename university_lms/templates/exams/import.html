@@ -1,0 +1,24 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Import Questions" %}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{% trans "Import Questions" %}</h1></div>
+<div class="row justify-content-center"><div class="col-lg-6"><div class="form-card">
+  {% if messages %}{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="mb-3"><label class="form-label">{% trans "Select Test" %}</label>
+      <select name="test_id" class="form-select">{% for t in tests %}<option value="{{ t.pk }}">{{ t.title }}</option>{% endfor %}</select>
+    </div>
+    <div class="mb-4"><label class="form-label">{% trans "File" %} (JSON, Excel, Word, PDF)</label>
+      <input type="file" name="file" class="form-control" accept=".json,.xlsx,.xls,.docx,.pdf">
+      <div class="form-text">
+        <strong>JSON:</strong> [{text, type, points, answers:[{text, is_correct}]}]<br>
+        <strong>Excel:</strong> question, answer1-5, correct (1-5), points<br>
+        <strong>Word:</strong> Q: question text, +correct answer, -wrong answer<br>
+        <strong>PDF:</strong> Q: question text, *correct, A) wrong
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-upload me-2"></i>{% trans "Import" %}</button>
+  </form>
+</div></div></div>
+{% endblock %}

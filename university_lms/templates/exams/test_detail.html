@@ -1,0 +1,67 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{{ test.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ test.title }}</h1>
+    <p class="page-subtitle">{{ test.get_mode_display }} • {{ test.subject.name_uz|default:"—" }}</p>
+  </div>
+  {% if request.user.role in 'teacher,super_admin,main_admin' %}
+  <div class="d-flex gap-2">
+    <a href="{% url 'exams:question_list' test.pk %}" class="btn btn-primary btn-sm"><i class="bi bi-list-check me-1"></i>{% trans "Questions" %} ({{ test.question_count }})</a>
+    <a href="{% url 'exams:question_create' test.pk %}" class="btn btn-light btn-sm"><i class="bi bi-plus me-1"></i>{% trans "Add Question" %}</a>
+  </div>
+  {% endif %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if test.description %}
+    <div class="form-card mb-4"><p class="mb-0">{{ test.description }}</p></div>
+    {% endif %}
+    {% if can_attempt %}
+    <div class="form-card text-center py-5">
+      <i class="bi bi-clipboard2-check fs-1 text-primary mb-3 d-block"></i>
+      <h5 class="fw-bold">{% trans "Ready to start?" %}</h5>
+      <p class="text-muted">{% trans "You have" %} {{ test.duration_minutes }} {% trans "minutes. Make sure you have a stable connection." %}</p>
+      <a href="{% url 'exams:start' test.pk %}" class="btn btn-primary btn-lg px-5">
+        <i class="bi bi-play-fill me-2"></i>{% trans "Start Test" %}
+      </a>
+    </div>
+    {% endif %}
+    {% if attempts %}
+    <div class="data-card mt-4">
+      <div class="data-card-header"><span>{% trans "My Attempts" %}</span></div>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>#</th><th>{% trans "Score" %}</th><th>{% trans "Result" %}</th><th>{% trans "Date" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for a in attempts %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td><strong>{{ a.percentage|floatformat:1 }}%</strong> ({{ a.score }}/{{ a.max_score }})</td>
+            <td>{% if a.status == 'graded' %}{% if a.is_passed %}<span class="badge bg-success">{% trans "Passed" %}</span>{% else %}<span class="badge bg-danger">{% trans "Failed" %}</span>{% endif %}{% else %}<span class="badge bg-secondary">{{ a.get_status_display }}</span>{% endif %}</td>
+            <td class="text-muted small">{{ a.started_at|date:"d.m.Y H:i" }}</td>
+            <td>{% if a.status == 'graded' %}<a href="{% url 'exams:result' a.pk %}" class="btn btn-sm btn-light">{% trans "Results" %}</a>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="form-card">
+      <h6 class="fw-bold mb-3">{% trans "Test Info" %}</h6>
+      <div class="d-flex flex-column gap-2 small">
+        <div class="d-flex justify-content-between"><span class="text-muted">{% trans "Mode" %}</span><span class="badge {% if test.mode == 'practice' %}bg-success{% elif test.mode == 'exam' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ test.get_mode_display }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">{% trans "Questions" %}</span><strong>{{ test.question_count }}</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">{% trans "Duration" %}</span><strong>{{ test.duration_minutes }} {% trans "min" %}</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">{% trans "Passing" %}</span><strong>{{ test.passing_score }}%</strong></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">{% trans "Max attempts" %}</span><strong>{% if test.mode == 'practice' %}∞{% else %}{{ test.max_attempts }}{% endif %}</strong></div>
+        {% if test.start_time %}<div class="d-flex justify-content-between"><span class="text-muted">{% trans "Opens" %}</span><span>{{ test.start_time|date:"d.m H:i" }}</span></div>{% endif %}
+        {% if test.end_time %}<div class="d-flex justify-content-between"><span class="text-muted">{% trans "Closes" %}</span><span>{{ test.end_time|date:"d.m H:i" }}</span></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

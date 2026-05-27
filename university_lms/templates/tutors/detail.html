@@ -1,0 +1,12 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{{ tutor.user.get_full_name }}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{{ tutor.user.get_full_name }}</h1></div>
+<div class="col-lg-4">
+  <div class="form-card">
+    <h6>{% trans "Groups" %}</h6>
+    {% for g in tutor.groups.all %}<span class="badge bg-primary me-1 mb-1">{{ g.name }}</span>{% empty %}<span class="text-muted small">{% trans "None assigned" %}</span>{% endfor %}
+  </div>
+</div>
+{% endblock %}

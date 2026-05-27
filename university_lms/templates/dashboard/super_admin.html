@@ -1,0 +1,190 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Super Admin Dashboard" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="text-gradient">{% trans "Dashboard" %}</h1>
+    <p class="page-subtitle">{% trans "System overview" %}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'students:create' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-person-plus me-1"></i>{% trans "Add Student" %}
+    </a>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 stagger-in mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-card-icon bg-primary bg-opacity-10">
+          <i class="bi bi-people-fill text-primary"></i>
+        </div>
+        <span class="stat-card-change text-success"><i class="bi bi-arrow-up"></i> 5%</span>
+      </div>
+      <div class="stat-card-value">{{ total_students }}</div>
+      <div class="stat-card-label">{% trans "Total Students" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-card-icon" style="background:rgba(16,185,129,.1)">
+          <i class="bi bi-person-workspace" style="color:#10b981;font-size:1.4rem"></i>
+        </div>
+      </div>
+      <div class="stat-card-value">{{ total_teachers }}</div>
+      <div class="stat-card-label">{% trans "Teachers" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-card-icon" style="background:rgba(245,158,11,.1)">
+          <i class="bi bi-diagram-3-fill" style="color:#f59e0b;font-size:1.4rem"></i>
+        </div>
+      </div>
+      <div class="stat-card-value">{{ total_groups }}</div>
+      <div class="stat-card-label">{% trans "Groups" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="stat-card-icon" style="background:rgba(239,68,68,.1)">
+          <i class="bi bi-camera-video-fill" style="color:#ef4444;font-size:1.4rem"></i>
+        </div>
+        {% if live_classes > 0 %}<span class="live-badge">LIVE</span>{% endif %}
+      </div>
+      <div class="stat-card-value">{{ live_classes }}</div>
+      <div class="stat-card-label">{% trans "Live Classes" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon bg-info bg-opacity-10 mb-3"><i class="bi bi-building-fill text-info"></i></div>
+      <div class="stat-card-value">{{ total_faculties }}</div>
+      <div class="stat-card-label">{% trans "Faculties" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon mb-3" style="background:rgba(139,92,246,.1)"><i class="bi bi-book-fill" style="color:#8b5cf6;font-size:1.4rem"></i></div>
+      <div class="stat-card-value">{{ total_courses }}</div>
+      <div class="stat-card-label">{% trans "Active Courses" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon mb-3" style="background:rgba(59,130,246,.1)"><i class="bi bi-clipboard2-check-fill text-info" style="font-size:1.4rem"></i></div>
+      <div class="stat-card-value">{{ total_tests }}</div>
+      <div class="stat-card-label">{% trans "Published Tests" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon mb-3" style="background:rgba(16,185,129,.1)"><i class="bi bi-graph-up" style="color:#10b981;font-size:1.4rem"></i></div>
+      <div class="stat-card-value">{{ avg_score }}%</div>
+      <div class="stat-card-label">{% trans "Avg Score" %}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="data-card">
+      <div class="data-card-header">
+        <span><i class="bi bi-bar-chart-fill text-primary me-2"></i>{% trans "Daily Exam Attempts (7 days)" %}</span>
+      </div>
+      <div class="p-3">
+        <div class="chart-container" style="height:220px">
+          <canvas id="attemptsChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="data-card">
+      <div class="data-card-header">
+        <span><i class="bi bi-pie-chart-fill text-warning me-2"></i>{% trans "Students by Faculty" %}</span>
+      </div>
+      <div class="p-3">
+        <div class="chart-container" style="height:220px">
+          <canvas id="facultyChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions + Audit Log -->
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="data-card">
+      <div class="data-card-header"><span>{% trans "Quick Actions" %}</span></div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'students:create' %}" class="btn btn-outline-primary text-start"><i class="bi bi-person-plus me-2"></i>{% trans "Add Student" %}</a>
+        <a href="{% url 'teachers:create' %}" class="btn btn-outline-success text-start"><i class="bi bi-person-workspace me-2"></i>{% trans "Add Teacher" %}</a>
+        <a href="{% url 'exams:create' %}" class="btn btn-outline-warning text-start"><i class="bi bi-clipboard2-plus me-2"></i>{% trans "Create Test" %}</a>
+        <a href="{% url 'livestream:create' %}" class="btn btn-outline-danger text-start"><i class="bi bi-camera-video me-2"></i>{% trans "Start Live Class" %}</a>
+        <a href="{% url 'schedules:create' %}" class="btn btn-outline-info text-start"><i class="bi bi-calendar-plus me-2"></i>{% trans "Add Schedule" %}</a>
+        <a href="{% url 'dashboard:password_resets' %}" class="btn btn-outline-secondary text-start"><i class="bi bi-key me-2"></i>{% trans "Password Resets" %}</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="data-card">
+      <div class="data-card-header">
+        <span><i class="bi bi-shield-check me-2 text-success"></i>{% trans "Recent Audit Log" %}</span>
+        <a href="{% url 'dashboard:audit_log' %}" class="btn btn-sm btn-light">{% trans "View all" %}</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead><tr><th>{% trans "User" %}</th><th>{% trans "Action" %}</th><th>{% trans "IP" %}</th><th>{% trans "Time" %}</th></tr></thead>
+          <tbody>
+            {% for log in audit_logs %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="avatar-placeholder">{{ log.user.first_name|first|upper }}{{ log.user.last_name|first|upper }}</div>
+                  <span class="small fw-medium">{{ log.user.get_short_name }}</span>
+                </div>
+              </td>
+              <td><span class="badge bg-secondary bg-opacity-10 text-secondary">{{ log.action }}</span></td>
+              <td><code class="small">{{ log.ip_address|default:"—" }}</code></td>
+              <td class="text-muted small">{{ log.timestamp|date:"d.m H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">{% trans "No logs yet" %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dailyData = {{ daily_attempts|safe }};
+const facultyData = {{ students_by_faculty|safe }};
+
+createLineChart('attemptsChart',
+  dailyData.map(d => d.date),
+  dailyData.map(d => d.count),
+  '{% trans "Attempts" %}'
+);
+
+if (facultyData.length) {
+  createDoughnutChart('facultyChart',
+    facultyData.map(d => d.name_uz),
+    facultyData.map(d => d.count),
+    ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#14b8a6']
+  );
+}
+</script>
+{% endblock %}

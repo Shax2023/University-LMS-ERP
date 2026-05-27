@@ -1,0 +1,121 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light" id="html-root">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{{ attempt.test.title }}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<div class="bg-dark text-white py-2 px-4 d-flex align-items-center justify-content-between sticky-top" style="z-index:1050">
+  <div class="fw-bold">{{ attempt.test.title }}</div>
+  <div class="d-flex align-items-center gap-4">
+    <div>
+      <span class="text-muted small me-2">{% trans "Time remaining" %}</span>
+      <span class="exam-timer" id="exam-timer">{{ attempt.test.duration_minutes }}:00</span>
+    </div>
+    <button class="btn btn-danger btn-sm" onclick="submitExam()"><i class="bi bi-check-lg me-1"></i>{% trans "Submit" %}</button>
+  </div>
+</div>
+
+<div class="container py-4" style="max-width:860px">
+  <!-- Progress -->
+  <div class="mb-4">
+    <div class="d-flex justify-content-between small text-muted mb-1">
+      <span id="answered-count">0</span><span>/ {{ questions|length }} {% trans "answered" %}</span>
+    </div>
+    <div class="progress" style="height:6px">
+      <div class="progress-bar bg-primary" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <form id="exam-form" method="post" action="{% url 'exams:submit' attempt.pk %}">{% csrf_token %}
+  {% for q in questions %}
+  <div class="question-card" id="q-{{ q.pk }}">
+    <div class="d-flex align-items-start gap-3 mb-3">
+      <span class="badge bg-primary rounded-pill" style="min-width:28px">{{ forloop.counter }}</span>
+      <div class="flex-grow-1">
+        <p class="fw-medium mb-0">{{ q.text }}</p>
+        <span class="text-muted small">{{ q.points }} {% trans "pt" %}</span>
+      </div>
+    </div>
+
+    {% if q.question_type == 'multiple_choice' %}
+    <div class="d-flex flex-column gap-2">
+      {% for a in q.shuffled_answers %}
+      <label class="answer-option d-flex align-items-center gap-3 p-3 rounded-xl border" style="cursor:pointer">
+        <input type="radio" class="answer-radio form-check-input" name="q_{{ q.pk }}" value="{{ a.pk }}" data-question-id="{{ q.pk }}" style="flex-shrink:0">
+        <span class="small">{{ a.text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    {% elif q.question_type == 'multiple_select' %}
+    <div class="d-flex flex-column gap-2">
+      {% for a in q.shuffled_answers %}
+      <label class="answer-option d-flex align-items-center gap-3 p-3 rounded-xl border" style="cursor:pointer">
+        <input type="checkbox" class="answer-checkbox form-check-input" value="{{ a.pk }}" data-question-id="{{ q.pk }}" style="flex-shrink:0">
+        <span class="small">{{ a.text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+    {% elif q.question_type in 'text,formula' %}
+    <div>
+      <input type="text" class="form-control text-answer-input" data-question-id="{{ q.pk }}"
+             placeholder="{% if q.question_type == 'formula' %}{% trans 'Enter formula, e.g. x^2+2x+1' %}{% else %}{% trans 'Enter your answer' %}{% endif %}">
+      {% if q.question_type == 'formula' %}
+      <div class="mt-2 p-2 rounded border text-center" id="preview-{{ q.pk }}">
+        <span class="text-muted small">{% trans "Formula preview will appear here" %}</span>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  </form>
+
+  <div class="text-center mt-4 mb-5">
+    <button class="btn btn-success btn-lg px-5" onclick="submitExam()">
+      <i class="bi bi-check-circle me-2"></i>{% trans "Submit Exam" %}
+    </button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+<script src="/static/js/main.js"></script>
+<script>
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const attemptPk = {{ attempt.pk }};
+const totalQuestions = {{ questions|length }};
+
+startExamTimer({{ remaining_seconds }}, 'exam-timer');
+setupAutoSave(attemptPk, csrfToken);
+
+function updateProgress() {
+  const answered = document.querySelectorAll('.question-card.answered').length;
+  document.getElementById('answered-count').textContent = answered;
+  document.getElementById('progress-bar').style.width = (answered/totalQuestions*100) + '%';
+}
+
+document.querySelectorAll('.answer-radio, .answer-checkbox, .text-answer-input').forEach(el => {
+  el.addEventListener('change', updateProgress);
+  el.addEventListener('input', updateProgress);
+});
+
+function submitExam() {
+  if (confirm('{% trans "Are you sure you want to submit? You cannot change answers after submission." %}')) {
+    document.getElementById('exam-form').submit();
+  }
+}
+
+renderMathInElement(document.body, { throwOnError: false });
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Schedule" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{% trans "Schedule" %}</h1></div>
+  {% if request.user.role in 'super_admin,main_admin,tutor' %}
+  <a href="{% url 'schedules:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus me-1"></i>{% trans "Add Schedule" %}</a>
+  {% endif %}
+</div>
+{% if request.user.role in 'super_admin,main_admin' %}
+<div class="mb-3 p-3 data-card">
+  <form class="row g-2" method="get">
+    <div class="col-md-4">
+      <select name="group" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">{% trans "Select group..." %}</option>
+        {% for g in groups %}<option value="{{ g.pk }}">{{ g.name }}</option>{% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% for day, day_schedules in by_day %}
+<div class="mb-4">
+  <div class="schedule-day-header">
+    {% if day == 1 %}{% trans "Monday" %}{% elif day == 2 %}{% trans "Tuesday" %}{% elif day == 3 %}{% trans "Wednesday" %}{% elif day == 4 %}{% trans "Thursday" %}{% elif day == 5 %}{% trans "Friday" %}{% else %}{% trans "Saturday" %}{% endif %}
+  </div>
+  <div class="schedule-grid">
+    {% for s in day_schedules %}
+    <div class="schedule-row">
+      <div class="schedule-time">{{ s.start_time|date:"H:i" }}–{{ s.end_time|date:"H:i" }}</div>
+      <div class="flex-grow-1">
+        <div class="fw-semibold small">{{ s.subject.name_uz }}</div>
+        <div class="text-muted" style="font-size:.75rem">{{ s.teacher.get_short_name|default:"—" }} {% if s.room %}• {{ s.room }}{% endif %} {% if s.group %}• {{ s.group.name }}{% endif %}</div>
+      </div>
+      {% if request.user.role in 'super_admin,main_admin,tutor' %}
+      <a href="{% url 'schedules:delete' s.pk %}" class="btn btn-sm btn-light text-danger" onclick="return confirm('Delete?')"><i class="bi bi-trash"></i></a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% empty %}
+<div class="text-center text-muted py-5"><i class="bi bi-calendar-x fs-1 d-block mb-2"></i>{% trans "No schedule" %}</div>
+{% endfor %}
+{% endblock %}

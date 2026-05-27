@@ -1,0 +1,83 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Teacher Dashboard" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{% trans "Teacher Dashboard" %}</h1><p class="page-subtitle">{{ user.get_full_name }}</p></div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'exams:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-clipboard2-plus me-1"></i>{% trans "New Test" %}</a>
+    <a href="{% url 'livestream:create' %}" class="btn btn-danger btn-sm"><i class="bi bi-camera-video me-1"></i>{% trans "Start Live Class" %}</a>
+  </div>
+</div>
+<div class="row g-3 stagger-in mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-card-icon bg-primary bg-opacity-10 mb-3"><i class="bi bi-book-fill text-primary"></i></div><div class="stat-card-value">{{ courses|length }}</div><div class="stat-card-label">{% trans "My Courses" %}</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-card-icon mb-3" style="background:rgba(245,158,11,.1)"><i class="bi bi-clipboard2-check-fill" style="color:#f59e0b;font-size:1.4rem"></i></div><div class="stat-card-value">{{ tests|length }}</div><div class="stat-card-label">{% trans "My Tests" %}</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-card-icon mb-3" style="background:rgba(16,185,129,.1)"><i class="bi bi-people-fill" style="color:#10b981;font-size:1.4rem"></i></div><div class="stat-card-value">{{ total_students }}</div><div class="stat-card-label">{% trans "Students" %}</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card"><div class="stat-card-icon mb-3" style="background:rgba(239,68,68,.1)"><i class="bi bi-camera-video-fill" style="color:#ef4444;font-size:1.4rem"></i></div><div class="stat-card-value">{{ live_classes|length }}</div><div class="stat-card-label">{% trans "Live Classes" %}</div></div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="data-card mb-4">
+      <div class="data-card-header"><span><i class="bi bi-clock-history me-2"></i>{% trans "Recent Exam Results" %}</span><a href="{% url 'exams:list' %}" class="btn btn-sm btn-light">{% trans "All Tests" %}</a></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>{% trans "Student" %}</th><th>{% trans "Test" %}</th><th>{% trans "Score" %}</th><th>{% trans "Date" %}</th></tr></thead>
+          <tbody>
+            {% for a in recent_attempts %}
+            <tr>
+              <td>{{ a.student.user.get_short_name }}</td>
+              <td class="small text-muted">{{ a.test.title|truncatechars:30 }}</td>
+              <td><span class="badge {% if a.is_passed %}bg-success{% else %}bg-danger{% endif %}">{{ a.percentage|floatformat:1 }}%</span></td>
+              <td class="text-muted small">{{ a.started_at|date:"d.m.Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">{% trans "No results yet" %}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-header"><span><i class="bi bi-book-fill me-2 text-primary"></i>{% trans "My Courses" %}</span><a href="{% url 'courses:list' %}" class="btn btn-sm btn-light">{% trans "All" %}</a></div>
+      <div class="p-3 row g-3">
+        {% for c in courses %}
+        <div class="col-md-6"><div class="exam-card"><div class="fw-semibold">{{ c.subject.name_uz }}</div><div class="text-muted small mt-1">{{ c.group }} • Sem {{ c.semester }}</div><a href="{% url 'courses:detail' c.pk %}" class="btn btn-sm btn-light mt-2">{% trans "View" %}</a></div></div>
+        {% empty %}<div class="col text-muted small">{% trans "No courses assigned" %}</div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    {% if live_classes %}
+    <div class="data-card mb-4">
+      <div class="data-card-header"><span><span class="live-badge me-2">LIVE</span>{% trans "Upcoming Classes" %}</span></div>
+      <div class="p-3 d-grid gap-2">
+        {% for lc in live_classes %}
+        <div class="border rounded-xl p-3">
+          <div class="fw-semibold small">{{ lc.title }}</div>
+          <div class="text-muted" style="font-size:.75rem">{{ lc.scheduled_at|date:"d.m H:i" }}</div>
+          <div class="d-flex gap-2 mt-2">
+            <a href="{% url 'livestream:join' lc.pk %}" class="btn btn-danger btn-sm flex-grow-1"><i class="bi bi-camera-video me-1"></i>{% trans "Start" %}</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="data-card">
+      <div class="data-card-header"><span>{% trans "Quick Actions" %}</span></div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{% url 'exams:create' %}" class="btn btn-outline-warning text-start"><i class="bi bi-clipboard2-plus me-2"></i>{% trans "Create Test" %}</a>
+        <a href="{% url 'exams:import' %}" class="btn btn-outline-secondary text-start"><i class="bi bi-upload me-2"></i>{% trans "Import Questions" %}</a>
+        <a href="{% url 'courses:material_create' courses.0.pk %}" class="btn btn-outline-primary text-start" {% if not courses %}style="pointer-events:none;opacity:.5"{% endif %}><i class="bi bi-file-plus me-2"></i>{% trans "Upload Material" %}</a>
+        <a href="{% url 'livestream:create' %}" class="btn btn-outline-danger text-start"><i class="bi bi-camera-video me-2"></i>{% trans "Schedule Live Class" %}</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

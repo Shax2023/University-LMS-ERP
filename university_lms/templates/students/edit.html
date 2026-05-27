@@ -1,0 +1,19 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Edit Student" %}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{% trans "Edit Student" %} — {{ student.user.get_full_name }}</h1></div>
+<div class="row justify-content-center"><div class="col-lg-7">
+  <div class="form-card">
+    <form method="post">{% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}<div class="col-md-6"><label class="form-label">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">{% trans "Save" %}</button>
+        <a href="{% url 'students:detail' student.pk %}" class="btn btn-light">{% trans "Cancel" %}</a>
+      </div>
+    </form>
+  </div>
+</div></div>
+{% endblock %}

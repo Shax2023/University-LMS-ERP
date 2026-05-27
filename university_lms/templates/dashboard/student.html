@@ -1,0 +1,179 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "My Dashboard" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% trans "My Dashboard" %}</h1>
+    {% if student %}<p class="page-subtitle">{{ student.user.get_full_name }} — {{ student.group }}</p>{% endif %}
+  </div>
+</div>
+
+{% if no_profile %}
+<div class="alert alert-warning">{% trans "Student profile not found. Contact your administrator." %}</div>
+{% else %}
+
+<!-- Stats -->
+<div class="row g-3 stagger-in mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon bg-primary bg-opacity-10 mb-3"><i class="bi bi-book-fill text-primary"></i></div>
+      <div class="stat-card-value">{{ courses|length }}</div>
+      <div class="stat-card-label">{% trans "Courses" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon mb-3" style="background:rgba(245,158,11,.1)"><i class="bi bi-clipboard2-check-fill" style="color:#f59e0b;font-size:1.4rem"></i></div>
+      <div class="stat-card-value">{{ available_tests|length }}</div>
+      <div class="stat-card-label">{% trans "Available Tests" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon mb-3" style="background:rgba(16,185,129,.1)"><i class="bi bi-graph-up" style="color:#10b981;font-size:1.4rem"></i></div>
+      <div class="stat-card-value">{{ attendance_rate }}%</div>
+      <div class="stat-card-label">{% trans "Attendance" %}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-card-icon mb-3" style="background:rgba(99,102,241,.1)"><i class="bi bi-star-fill" style="color:#6366f1;font-size:1.4rem"></i></div>
+      <div class="stat-card-value">{{ gpa }}</div>
+      <div class="stat-card-label">{% trans "GPA" %}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column -->
+  <div class="col-lg-8">
+
+    <!-- Live Classes -->
+    {% if live_classes %}
+    <div class="data-card mb-4">
+      <div class="data-card-header">
+        <span><span class="live-badge me-2">LIVE</span>{% trans "Live Classes" %}</span>
+      </div>
+      <div class="p-3 d-grid gap-2">
+        {% for lc in live_classes %}
+        <div class="d-flex align-items-center justify-content-between p-3 rounded-xl border">
+          <div>
+            <div class="fw-semibold">{{ lc.title }}</div>
+            <div class="small text-muted">{{ lc.subject }} • {{ lc.teacher.get_short_name }}</div>
+          </div>
+          {% if lc.status == 'live' %}
+          <a href="{% url 'livestream:join' lc.pk %}" class="btn btn-danger btn-sm">
+            <i class="bi bi-camera-video me-1"></i>{% trans "Join" %}
+          </a>
+          {% else %}
+          <span class="badge bg-secondary">{{ lc.scheduled_at|date:"d.m H:i" }}</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Today's Schedule -->
+    <div class="data-card mb-4">
+      <div class="data-card-header">
+        <span><i class="bi bi-calendar3 me-2 text-primary"></i>{% trans "Today's Schedule" %}</span>
+        <a href="{% url 'schedules:list' %}" class="btn btn-sm btn-light">{% trans "Full Schedule" %}</a>
+      </div>
+      <div class="p-3">
+        {% if today_schedule %}
+          {% for s in today_schedule %}
+          <div class="schedule-row mb-2">
+            <div class="schedule-time">{{ s.start_time|date:"H:i" }}–{{ s.end_time|date:"H:i" }}</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">{{ s.subject.name_uz }}</div>
+              <div class="text-muted" style="font-size:.75rem">{{ s.teacher.get_short_name }} {% if s.room %}• {{ s.room }}{% endif %}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-3"><i class="bi bi-calendar-x fs-3 d-block mb-2"></i>{% trans "No classes today" %}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Recent Test Results -->
+    <div class="data-card">
+      <div class="data-card-header">
+        <span><i class="bi bi-clipboard2-data me-2 text-warning"></i>{% trans "Recent Results" %}</span>
+        <a href="{% url 'exams:list' %}" class="btn btn-sm btn-light">{% trans "All Tests" %}</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>{% trans "Test" %}</th><th>{% trans "Score" %}</th><th>{% trans "Result" %}</th><th>{% trans "Date" %}</th></tr></thead>
+          <tbody>
+            {% for attempt in recent_attempts %}
+            <tr>
+              <td>{{ attempt.test.title|truncatechars:40 }}</td>
+              <td><strong>{{ attempt.percentage|floatformat:1 }}%</strong></td>
+              <td>
+                {% if attempt.is_passed %}<span class="badge bg-success">{% trans "Passed" %}</span>
+                {% else %}<span class="badge bg-danger">{% trans "Failed" %}</span>{% endif %}
+              </td>
+              <td class="text-muted small">{{ attempt.started_at|date:"d.m.Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">{% trans "No results yet" %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div class="col-lg-4">
+    <!-- Courses -->
+    <div class="data-card mb-4">
+      <div class="data-card-header">
+        <span><i class="bi bi-book-fill me-2 text-primary"></i>{% trans "My Courses" %}</span>
+      </div>
+      <div class="p-2">
+        {% for course in courses %}
+        <a href="{% url 'courses:detail' course.pk %}" class="d-flex align-items-center gap-3 p-2 rounded-xl text-decoration-none text-body hover-bg mb-1">
+          <div class="d-flex align-items-center justify-content-center rounded-xl"
+               style="width:40px;height:40px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:.75rem;font-weight:700;flex-shrink:0">
+            {{ course.subject.code|truncatechars:4 }}
+          </div>
+          <div>
+            <div class="fw-semibold small">{{ course.subject.name_uz|truncatechars:30 }}</div>
+            <div class="text-muted" style="font-size:.75rem">{{ course.teacher.get_short_name|default:"—" }}</div>
+          </div>
+        </a>
+        {% empty %}
+        <div class="text-center text-muted py-3 small">{% trans "No courses assigned" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Available Tests -->
+    <div class="data-card">
+      <div class="data-card-header">
+        <span><i class="bi bi-clipboard2-check me-2 text-warning"></i>{% trans "Available Tests" %}</span>
+      </div>
+      <div class="p-2">
+        {% for test in available_tests %}
+        <div class="p-2 mb-1 rounded-xl border">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="fw-semibold small">{{ test.title|truncatechars:35 }}</div>
+              <div class="text-muted" style="font-size:.75rem">{{ test.get_mode_display }} • {{ test.duration_minutes }}{% trans "min" %}</div>
+            </div>
+            <a href="{% url 'exams:detail' test.pk %}" class="btn btn-sm btn-primary ms-2">{% trans "Start" %}</a>
+          </div>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-3 small">{% trans "No tests available" %}</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

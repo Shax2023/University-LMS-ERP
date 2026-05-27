@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}UniLMS{% endblock %} — UniLMS</title>
+    <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+    <!-- Chart.js -->
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/main.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <a href="{% url 'dashboard:index' %}" class="sidebar-brand">
+            <i class="bi bi-mortarboard-fill"></i>
+            <span class="brand-text">UniLMS</span>
+        </a>
+        <button class="btn btn-link sidebar-toggle-btn d-lg-none" id="sidebarClose">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-user">
+        {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" class="sidebar-avatar" alt="">
+        {% else %}
+            <div class="sidebar-avatar-placeholder">
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+            </div>
+        {% endif %}
+        <div class="sidebar-user-info">
+            <div class="sidebar-user-name">{{ user.get_short_name }}</div>
+            <div class="sidebar-user-role badge">{{ user.get_role_display }}</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}"
+                   href="{% url 'dashboard:index' %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>{% trans "Dashboard" %}</span>
+                </a>
+            </li>
+
+            {% if user.role in 'super_admin,main_admin' %}
+            <li class="nav-section">{% trans "Management" %}</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'students:list' %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>{% trans "Students" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'teachers:list' %}">
+                    <i class="bi bi-person-workspace"></i>
+                    <span>{% trans "Teachers" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'tutors:list' %}">
+                    <i class="bi bi-person-badge-fill"></i>
+                    <span>{% trans "Tutors" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'dashboard:faculties' %}">
+                    <i class="bi bi-building-fill"></i>
+                    <span>{% trans "Faculties" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'dashboard:groups' %}">
+                    <i class="bi bi-diagram-3-fill"></i>
+                    <span>{% trans "Groups" %}</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% if user.role == 'tutor' %}
+            <li class="nav-section">{% trans "My Groups" %}</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'students:list' %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>{% trans "Students" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'dashboard:password_resets' %}">
+                    <i class="bi bi-key-fill"></i>
+                    <span>{% trans "Password Resets" %}</span>
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="nav-section">{% trans "Learning" %}</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'courses:list' %}">
+                    <i class="bi bi-book-fill"></i>
+                    <span>{% trans "Courses" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'exams:list' %}">
+                    <i class="bi bi-clipboard2-check-fill"></i>
+                    <span>{% trans "Tests & Exams" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'schedules:list' %}">
+                    <i class="bi bi-calendar3"></i>
+                    <span>{% trans "Schedule" %}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'livestream:list' %}">
+                    <i class="bi bi-camera-video-fill"></i>
+                    <span>{% trans "Live Classes" %}</span>
+                </a>
+            </li>
+
+            <li class="nav-section">{% trans "Account" %}</li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'notifications:list' %}">
+                    <i class="bi bi-bell-fill"></i>
+                    <span>{% trans "Notifications" %}</span>
+                    <span class="badge bg-danger ms-auto" id="notif-badge" style="display:none"></span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'accounts:profile' %}">
+                    <i class="bi bi-person-fill"></i>
+                    <span>{% trans "Profile" %}</span>
+                </a>
+            </li>
+            {% if user.role in 'super_admin,main_admin' %}
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'dashboard:audit_log' %}">
+                    <i class="bi bi-shield-check"></i>
+                    <span>{% trans "Audit Log" %}</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+
+<!-- Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Main Content -->
+<div class="main-wrapper" id="mainWrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+        <div class="navbar-left">
+            <button class="btn btn-link sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <nav aria-label="breadcrumb" class="d-none d-md-block">
+                <ol class="breadcrumb mb-0">
+                    {% block breadcrumb %}
+                    <li class="breadcrumb-item active">{% trans "Dashboard" %}</li>
+                    {% endblock %}
+                </ol>
+            </nav>
+        </div>
+        <div class="navbar-right d-flex align-items-center gap-2">
+            <!-- Language Switcher -->
+            <div class="dropdown">
+                <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="bi bi-translate"></i>
+                    <span class="d-none d-md-inline ms-1">{{ LANGUAGE_CODE|upper }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <form action="{% url 'set_language' %}" method="post" id="lang-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <li><button type="submit" name="language" value="uz" class="dropdown-item">🇺🇿 O'zbekcha</button></li>
+                        <li><button type="submit" name="language" value="ru" class="dropdown-item">🇷🇺 Русский</button></li>
+                        <li><button type="submit" name="language" value="en" class="dropdown-item">🇬🇧 English</button></li>
+                    </form>
+                </ul>
+            </div>
+
+            <!-- Theme Toggle -->
+            <button class="btn btn-light btn-sm" id="themeToggle" title="Toggle theme">
+                <i class="bi bi-moon-fill" id="themeIcon"></i>
+            </button>
+
+            <!-- Notifications -->
+            <div class="dropdown">
+                <button class="btn btn-light btn-sm position-relative" data-bs-toggle="dropdown">
+                    <i class="bi bi-bell-fill"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          id="notif-count" style="display:none"></span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end notification-dropdown p-0" style="min-width:320px">
+                    <div class="p-3 border-bottom fw-semibold">{% trans "Notifications" %}</div>
+                    <div id="notif-list" class="overflow-auto" style="max-height:300px">
+                        <div class="p-3 text-muted text-center small">{% trans "Loading..." %}</div>
+                    </div>
+                    <div class="p-2 border-top text-center">
+                        <a href="{% url 'notifications:list' %}" class="small">{% trans "See all" %}</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User menu -->
+            <div class="dropdown">
+                <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" class="rounded-circle" width="24" height="24" alt="">
+                    {% else %}
+                        <i class="bi bi-person-circle"></i>
+                    {% endif %}
+                    <span class="d-none d-md-inline ms-1">{{ user.get_short_name }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>{% trans "Profile" %}</a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}"><i class="bi bi-key me-2"></i>{% trans "Change Password" %}</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>{% trans "Logout" %}</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- HTMX -->
+<script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+<!-- KaTeX -->
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<!-- Main JS -->
+<script src="/static/js/main.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

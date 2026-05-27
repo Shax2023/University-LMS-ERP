@@ -1,0 +1,24 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Courses" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{% trans "Courses" %}</h1>
+  {% if request.user.role in 'super_admin,main_admin' %}<a href="{% url 'courses:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus me-1"></i>{% trans "Add Course" %}</a>{% endif %}
+</div>
+<div class="row g-3 stagger-in">
+  {% for c in courses %}
+  <div class="col-md-6 col-lg-4">
+    <div class="exam-card h-100">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="d-flex align-items-center justify-content-center rounded-xl" style="width:48px;height:48px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:.75rem;font-weight:700;flex-shrink:0">{{ c.subject.code|truncatechars:4 }}</div>
+        <div><div class="fw-bold">{{ c.subject.name_uz }}</div><div class="text-muted small">{{ c.group.name }}</div></div>
+      </div>
+      <div class="text-muted small mb-1"><i class="bi bi-person me-1"></i>{{ c.teacher.get_short_name|default:"—" }}</div>
+      <div class="text-muted small mb-3"><i class="bi bi-calendar me-1"></i>{{ c.academic_year }} • Sem {{ c.semester }}</div>
+      <a href="{% url 'courses:detail' c.pk %}" class="btn btn-sm btn-primary w-100">{% trans "Open Course" %}</a>
+    </div>
+  </div>
+  {% empty %}<div class="col"><div class="text-center text-muted py-5"><i class="bi bi-book fs-1 d-block mb-2"></i>{% trans "No courses" %}</div></div>{% endfor %}
+</div>
+{% endblock %}

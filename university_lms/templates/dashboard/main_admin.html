@@ -1,0 +1,33 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Admin Dashboard" %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1>{% trans "Admin Dashboard" %}</h1></div>
+</div>
+<div class="row g-3 stagger-in mb-4">
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-card-icon bg-primary bg-opacity-10 mb-3"><i class="bi bi-people-fill text-primary"></i></div><div class="stat-card-value">{{ total_students }}</div><div class="stat-card-label">{% trans "Students" %}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-card-icon mb-3" style="background:rgba(16,185,129,.1)"><i class="bi bi-diagram-3-fill" style="color:#10b981;font-size:1.4rem"></i></div><div class="stat-card-value">{{ total_groups }}</div><div class="stat-card-label">{% trans "Groups" %}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-card-icon mb-3" style="background:rgba(245,158,11,.1)"><i class="bi bi-key-fill" style="color:#f59e0b;font-size:1.4rem"></i></div><div class="stat-card-value">{{ password_resets }}</div><div class="stat-card-label">{% trans "Pending Resets" %}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="data-card">
+      <div class="data-card-header"><span>{% trans "Recent Tests" %}</span><a href="{% url 'exams:list' %}" class="btn btn-sm btn-light">{% trans "All" %}</a></div>
+      <div class="table-responsive"><table class="table table-hover mb-0"><thead><tr><th>{% trans "Test" %}</th><th>{% trans "Mode" %}</th><th>{% trans "Subject" %}</th><th></th></tr></thead><tbody>
+        {% for t in recent_tests %}<tr><td class="fw-medium">{{ t.title|truncatechars:40 }}</td><td><span class="badge bg-primary bg-opacity-10 text-primary">{{ t.get_mode_display }}</span></td><td class="text-muted small">{{ t.subject }}</td><td><a href="{% url 'exams:detail' t.pk %}" class="btn btn-sm btn-light">{% trans "View" %}</a></td></tr>
+        {% empty %}<tr><td colspan="4" class="text-center text-muted py-3">{% trans "No tests" %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="data-card"><div class="data-card-header"><span>{% trans "Quick Actions" %}</span></div>
+    <div class="p-3 d-grid gap-2">
+      <a href="{% url 'students:create' %}" class="btn btn-outline-primary text-start"><i class="bi bi-person-plus me-2"></i>{% trans "Add Student" %}</a>
+      <a href="{% url 'dashboard:password_resets' %}" class="btn btn-outline-warning text-start"><i class="bi bi-key me-2"></i>{% trans "Password Resets" %} {% if password_resets %}<span class="badge bg-warning text-dark">{{ password_resets }}</span>{% endif %}</a>
+      <a href="{% url 'schedules:create' %}" class="btn btn-outline-info text-start"><i class="bi bi-calendar-plus me-2"></i>{% trans "Add Schedule" %}</a>
+      <a href="{% url 'dashboard:users' %}" class="btn btn-outline-secondary text-start"><i class="bi bi-people me-2"></i>{% trans "Manage Users" %}</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

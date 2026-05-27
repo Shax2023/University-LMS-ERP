@@ -1,0 +1,77 @@
+{% load i18n %}
+{% extends "base/base.html" %}
+{% block title %}{% trans "Exam Result" %}{% endblock %}
+{% block content %}
+<div class="page-header"><h1>{% trans "Exam Result" %}</h1><p class="page-subtitle">{{ attempt.test.title }}</p></div>
+
+<!-- Score Card -->
+<div class="row justify-content-center mb-4">
+  <div class="col-lg-6">
+    <div class="form-card text-center py-5">
+      <div class="mb-3">
+        {% if attempt.is_passed %}
+        <div style="font-size:4rem">🎉</div>
+        <h2 class="text-success fw-black mt-2">{% trans "Passed!" %}</h2>
+        {% else %}
+        <div style="font-size:4rem">😔</div>
+        <h2 class="text-danger fw-black mt-2">{% trans "Failed" %}</h2>
+        {% endif %}
+      </div>
+      <div class="display-3 fw-black text-gradient mb-1">{{ attempt.percentage|floatformat:1 }}%</div>
+      <div class="text-muted">{{ attempt.score }}/{{ attempt.max_score }} {% trans "points" %}</div>
+      <div class="row g-3 mt-4">
+        <div class="col-4"><div class="text-muted small">{% trans "Questions" %}</div><div class="fw-bold">{{ attempt.test.question_count }}</div></div>
+        <div class="col-4"><div class="text-muted small">{% trans "Time spent" %}</div><div class="fw-bold">{{ attempt.time_spent_seconds|floatformat:0 }}s</div></div>
+        <div class="col-4"><div class="text-muted small">{% trans "Passing" %}</div><div class="fw-bold">{{ attempt.test.passing_score }}%</div></div>
+      </div>
+      <div class="mt-4 d-flex gap-2 justify-content-center">
+        <a href="{% url 'exams:list' %}" class="btn btn-primary">{% trans "Back to Tests" %}</a>
+        {% if attempt.test.mode == 'practice' %}
+        <a href="{% url 'exams:start' attempt.test.pk %}" class="btn btn-light">{% trans "Try Again" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Results -->
+{% if attempt.test.show_results %}
+<h5 class="fw-bold mb-3">{% trans "Detailed Review" %}</h5>
+<div class="d-flex flex-column gap-3">
+  {% for sa in student_answers %}
+  <div class="question-card {% if sa.is_correct %}border-success{% elif sa.is_correct == False %}border-danger{% endif %}">
+    <div class="d-flex align-items-start gap-2 mb-3">
+      {% if sa.is_correct %}<i class="bi bi-check-circle-fill text-success fs-5"></i>
+      {% elif sa.is_correct == False %}<i class="bi bi-x-circle-fill text-danger fs-5"></i>
+      {% else %}<i class="bi bi-dash-circle text-muted fs-5"></i>{% endif %}
+      <p class="fw-medium mb-0">{{ sa.question.text }}</p>
+    </div>
+    {% if sa.question.question_type in 'multiple_choice,multiple_select' %}
+    <div class="row g-2">
+      {% for a in sa.question.answers.all %}
+      <div class="col-md-6">
+        <div class="d-flex align-items-center gap-2 p-2 rounded-xl border
+          {% if a.is_correct %}border-success bg-success bg-opacity-10
+          {% elif a in sa.selected_answers.all and not a.is_correct %}border-danger bg-danger bg-opacity-10{% endif %}">
+          {% if a.is_correct %}<i class="bi bi-check-circle-fill text-success"></i>
+          {% elif a in sa.selected_answers.all %}<i class="bi bi-x-circle-fill text-danger"></i>
+          {% else %}<i class="bi bi-circle text-muted"></i>{% endif %}
+          <span class="small">{{ a.text }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% elif sa.text_answer %}
+    <div class="p-2 bg-primary bg-opacity-10 rounded small"><strong>{% trans "Your answer:" %}</strong> {{ sa.text_answer }}</div>
+    {% endif %}
+    {% if sa.question.explanation %}
+    <div class="mt-2 p-2 bg-warning bg-opacity-10 rounded small"><i class="bi bi-lightbulb me-1 text-warning"></i>{{ sa.question.explanation }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+<script>if(typeof renderMathInElement!=='undefined'){renderMathInElement(document.body,{throwOnError:false})}</script>
+{% endblock %}
