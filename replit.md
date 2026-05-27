@@ -1,45 +1,90 @@
-# [Project name]
+# University LMS
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full university Learning Management & ERP system built with Django + MySQL.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- **Start server**: "University LMS" workflow (gunicorn on port 8000)
+- **Migrations**: `cd university_lms && python manage.py migrate`
+- **Create superuser**: `cd university_lms && python manage.py createsuperuser`
+- **Collect static**: `cd university_lms && python manage.py collectstatic --noinput`
+- **Access the app**: open port 8000 in the Replit webview
+
+## Default Admin Credentials
+
+- **Login ID**: `admin`
+- **Password**: `Admin@12345`
+- **Role**: super_admin
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Python 3.11 + Django 5 + Django REST Framework
+- MySQL (external, credentials via Replit Secrets)
+- Bootstrap 5 + HTMX + KaTeX
+- Celery + Redis (background tasks)
+- Gunicorn (WSGI server, port 8000)
+- Whitenoise (static files)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `university_lms/` — Django project root
+- `university_lms/config/settings.py` — main settings (DB, apps, static, i18n)
+- `university_lms/config/urls.py` — root URL routing
+- `university_lms/accounts/models.py` — custom User model (AUTH_USER_MODEL)
+- `university_lms/templates/` — all HTML templates
+- `university_lms/static/css/main.css` — custom design system
+- `university_lms/static/js/main.js` — JS helpers (theme, KaTeX, exam timer)
+
+## Apps
+
+| App | Purpose |
+|---|---|
+| `accounts` | Users, roles, audit log, faculties, groups, login history |
+| `students` | Student profiles, attendance |
+| `teachers` | Teacher profiles |
+| `tutors` | Tutor profiles |
+| `courses` | Courses, subjects, materials, enrollments |
+| `exams` | Tests, questions, answers, attempts (MCQ, formula, file) |
+| `schedules` | Class schedules |
+| `livestream` | Jitsi Meet live classes |
+| `notifications` | In-app notifications + Telegram bot |
+| `dashboard` | Role-based dashboards |
+
+## Roles
+
+- `super_admin` — full access, user/faculty/group management
+- `main_admin` — admin with scoped permissions
+- `teacher` — course and exam management
+- `tutor` — student support, password resets
+- `student` — learning, exams, schedules
+
+## Environment Secrets
+
+- `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`
+- `SESSION_SECRET` — Django SECRET_KEY
+- `TELEGRAM_BOT_TOKEN` — optional, for notifications
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Custom `AUTH_USER_MODEL = 'accounts.User'` with `student_id` as login field (not email/username)
+- Multilingual: uz/ru/en via Django i18n (gettext_lazy throughout)
+- Dark/light theme via Bootstrap 5 `data-bs-theme` on `<html>` (persisted in localStorage)
+- Exam formula questions use SymPy for symbolic math equivalence checking
+- Password reset flow: student requests → tutor Telegram notification → admin approves
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- MySQL server must allow connections from this Replit IP (currently `8.231.101.157`)
+- Run `makemigrations` before `migrate` when adding new model fields
+- Static files served by Whitenoise — run `collectstatic` after any CSS/JS change
+- Gunicorn workers=2 to stay within memory limits
+- The Django app lives at `university_lms/` (not in `artifacts/`) — it runs via the "University LMS" workflow
 
-## Pointers
+## User preferences
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Stack: Django + MySQL + Bootstrap 5 + HTMX + KaTeX + Celery + Telegram bot
+- No React — server-side rendering only
+- Custom admin dashboard (not Django admin)
+- Multilingual: uz/ru/en
+- Dark/light theme toggle
+- Jitsi Meet for live classes

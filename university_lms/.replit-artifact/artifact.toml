@@ -1,0 +1,8 @@
+artifactId = "university-lms"
+kind = "web"
+title = "University LMS"
+
+[[services]]
+localPort = 8000
+name = "University LMS"
+paths = ["/"]

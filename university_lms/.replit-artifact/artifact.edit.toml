@@ -1,0 +1,13 @@
+kind = "api"
+previewPath = "/"
+title = "University LMS"
+version = "1.0.0"
+id = "university-lms"
+
+[[services]]
+localPort = 8000
+name = "University LMS"
+paths = ["/"]
+
+[services.development]
+run = "cd university_lms && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120 --log-level info"
